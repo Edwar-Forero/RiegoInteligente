@@ -16,7 +16,10 @@ El proyecto está organizado para que **las pruebas individuales nunca interfier
   - `src/display/oled_display.h/.cpp`: controlador de la pantalla OLED SSD1306 (`128x64`).
   - `src/sensors/sht31_sensor.h/.cpp`: lectura y validación del sensor ambiental SHT31.
   - `src/sensors/soil_sensor.h/.cpp`: lectura ADC promediada y conversión a porcentaje del sensor capacitivo de suelo.
-  - `src/main.cpp`: punto de entrada del **firmware principal** (entorno por defecto `esp32-s3-devkitm-1`).
+  - `src/actuators/pump_controller.h/.cpp`: control seguro del relé/bomba con estado inicial apagado, tiempo máximo continuo y cooldown.
+  - `src/control/irrigation_logic.h/.cpp`: modos `AUTO` / `MANUAL` / `OFF`, histéresis de humedad y bloqueo ante fallas de sensores.
+  - `src/web/web_server.h/.cpp`: punto de acceso Wi-Fi (`RiegoInteligente-AP` en `http://192.168.4.1`) y panel web local.
+  - `src/main.cpp`: punto de entrada del **firmware principal completo** (entorno por defecto `esp32-s3-devkitm-1`).
 
 - **Pruebas aisladas (`src/tests/`):**
   - Contienen programas independientes para probar cada módulo de hardware por separado.
@@ -30,12 +33,12 @@ El proyecto está organizado para que **las pruebas individuales nunca interfier
 | :--- | :--- | :--- |
 | **Etapa 1: Entorno y placa ESP32-S3** | Completada | Configurado `platformio.ini` (`esp32-s3-devkitm-1`, `921600`, `115200`). Probado en `COM5`: `ESP32-S3 (rev 2)`, `240 MHz`, `16 MB Flash`, `358,292 bytes` heap libre. |
 | **Etapa 2: Bus I2C, OLED y SHT31** | Completada | Pines `SDA=17`, `SCL=18` confirmados en placa. OLED detectada en `0x3C` y probada visualmente con éxito. SHT31 probado con éxito *(falta fijar su dirección `0x44` o `0x45` en `include/config.h`)*. |
-| **Etapa 3: Sensor capacitivo de suelo** | Lista para probar | Pin `GPIO 4` (`ADC1`) asignado y módulo `soil_sensor` creado. Falta conectar el sensor, medir `RAW` seco/húmedo y calibrar `SOIL_DRY_RAW` / `SOIL_WET_RAW` en `include/config.h`. |
-| **Etapa 4: Integración pantalla + sensores** | Pendiente | Mostrar lecturas reales y errores en la OLED simultáneamente. *(Si siguen sin protoboard, se puede usar `Wire` + `Wire1` en pines distintos).* |
-| **Etapa 5: Relé y minibomba** | Pendiente | Verificar polaridad (`RELAY_ACTIVE_LEVEL`), compatibilidad 3.3 V del módulo `JQC3F-05VDC-C` y probar bomba con fuente externa DC 3–6 V. |
-| **Etapa 6: Lógica automática** | Pendiente | Histéresis, tiempo máximo continuo, cooldown y bloqueo ante fallas de sensores. |
-| **Etapa 7: Interfaz web local** | Pendiente | Servidor HTTP local en ESP32-S3 (modo AP/STA) para monitoreo y control. |
-| **Etapa 8: Pruebas en sustrato real** | Pendiente | Ajuste final de umbrales y validaciones de seguridad. |
+| **Etapa 3: Sensor capacitivo de suelo** | Completada (calibración inicial) | Pin `GPIO 4` (`ADC1`) asignado. Calibración inicial medida: `SOIL_DRY_RAW = 3324`, `SOIL_WET_RAW = 1400` *(ajustar al sustrato real en Etapa 8)*. |
+| **Etapa 4: Integración pantalla + sensores** | Código listo | Pantalla OLED muestra humedad del suelo, temp/humedad ambiental, modo, bomba e IP local. |
+| **Etapa 5: Relé y minibomba** | Código listo (falta polaridad) | `pump_controller` y entorno aislado `test_pump` listos en `GPIO 5`. Falta verificar si el relé dispara en `HIGH` o `LOW` y fijar `RELAY_ACTIVE_LEVEL` en `include/config.h`. |
+| **Etapa 6: Lógica automática** | Código listo | Histéresis (`35 %` / `50 %`), `MAX_PUMP_RUNTIME_MS` (`10 s`), `PUMP_COOLDOWN_MS` (`60 s`) y bloqueo ante errores. |
+| **Etapa 7: Interfaz web local** | Código listo | AP `RiegoInteligente-AP` (clave `riego1234`, `http://192.168.4.1`) con consulta y control `AUTO`/`MANUAL`/`OFF`. |
+| **Etapa 8: Pruebas en sustrato real** | Pendiente | Montaje físico completo, ajuste final de umbrales y validaciones de seguridad. |
 
 ---
 
@@ -46,7 +49,7 @@ El proyecto está organizado para que **las pruebas individuales nunca interfier
 | **OLED SSD1306** (`0x3C`) | `VDD`, `GND`, `SDA`, `SCK` | `3V3`, `GND`, `17`, `18` | `SCK` equivale a `SCL`. |
 | **Sensor SHT31** | `VCC`, `GND`, `SDA`, `SCL` | `3V3`, `GND`, `17`, `18` | Comparte bus con OLED si hay protoboard. |
 | **Sensor suelo HW-390** | `VCC`, `GND`, `AOUT` | `3V3`, `GND`, `4` | Usa `ADC1` (compatible con Wi-Fi). |
-| **Módulo Relé** *(Etapa 5)* | Pendiente | Candidato: `5` | **No conectar** hasta validar polaridad y lógica 3.3 V. |
+| **Módulo Relé `HW-307`** | `VCC`, `GND`, `IN` | `5V externo`, `GND común`, `5` | **Verificar `RELAY_ACTIVE_LEVEL` (`HIGH`/`LOW`) antes de activar.** |
 
 > **Regla de seguridad:** desconecta siempre el cable USB antes de conectar o cambiar cables en la placa.
 
@@ -98,3 +101,11 @@ El proyecto está organizado para que **las pruebas individuales nunca interfier
   2. Anota el valor `RAW` estable con la sonda en **sustrato seco** (`SOIL_DRY_RAW`).
   3. Introduce únicamente la zona inferior de medición en **sustrato húmedo** (sin mojar los componentes electrónicos superiores) y anota el valor `RAW` (`SOIL_WET_RAW`).
   4. Registra ambos valores en `include/config.h` junto con la dirección del SHT31.
+
+#### 6. `test_pump` (`src/tests/test_pump.cpp`) — Solo Relé y Bomba
+- **Conexiones:** según [`GUIA_ARMADO_Y_CONEXIONES.md`](GUIA_ARMADO_Y_CONEXIONES.md), relé `HW-307` en `GPIO 5` con fuente externa de `5 V` y bomba sumergida en agua.
+- **Requisito previo:** haber verificado la polaridad y cambiado `RELAY_ACTIVE_LEVEL` (`-1` → `HIGH` o `LOW`) en `include/config.h`.
+- **Qué verifica:** abre el Serial Monitor (`115200`) y envía:
+  - `1` → enciende la bomba (se apaga sola máximo a los 5 s por seguridad).
+  - `0` → apaga la bomba inmediatamente.
+  - `s` → imprime el estado actual.

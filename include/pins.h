@@ -24,7 +24,7 @@
 constexpr int8_t PIN_I2C_SDA   = 17; // Confirmado en placa fisica (lado izquierdo, junto a 18)
 constexpr int8_t PIN_I2C_SCL   = 18; // Confirmado en placa fisica (lado izquierdo, junto a 17)
 constexpr int8_t PIN_SOIL_ADC  = 4;  // Confirmado en placa fisica (ADC1_CH3, debajo de RST)
-constexpr int8_t PIN_RELAY     = -1; // Pendiente Etapa 5: candidato GPIO 5 (salida segura)
+constexpr int8_t PIN_RELAY     = 5;  // Confirmado en placa fisica (GPIO 5, verificar polaridad antes)
 
 /**
  * @brief Indica si un pin ya fue asignado explicitamente.

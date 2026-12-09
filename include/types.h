@@ -17,11 +17,12 @@ enum class SystemMode : uint8_t {
  * Se pueden combinar como mascara de bits si ocurren simultaneamente.
  */
 enum ErrorFlags : uint8_t {
-    ERR_NONE            = 0x00,
-    ERR_SOIL_INVALID    = 0x01,
-    ERR_SHT31_COMM      = 0x02,
-    ERR_OLED_INIT       = 0x04,
-    ERR_PUMP_TIMEOUT    = 0x08
+    ERR_NONE               = 0x00,
+    ERR_SOIL_INVALID       = 0x01,
+    ERR_SHT31_COMM         = 0x02,
+    ERR_OLED_INIT          = 0x04,
+    ERR_PUMP_TIMEOUT       = 0x08,
+    ERR_RELAY_UNCONFIGURED = 0x10
 };
 
 /**
@@ -46,6 +47,7 @@ struct PumpStatus {
     bool isRunning = false;
     bool inCooldown = false;
     bool timedOut = false;
+    bool relayReady = false;
     uint32_t lastStartMs = 0;
     uint32_t lastStopMs = 0;
 };
@@ -56,6 +58,8 @@ struct PumpStatus {
 struct SystemState {
     SystemMode mode = SystemMode::OFF;
     uint8_t errorFlags = ERR_NONE;
+    float startThresholdPct = 35.0f;
+    float stopThresholdPct = 50.0f;
     SensorReadings sensors;
     PumpStatus pump;
 };

@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include <Wire.h>
+#include "types.h"
 
 /**
  * @brief Inicializa la pantalla OLED SSD1306 usando un bus Wire ya configurado.
@@ -17,5 +18,10 @@ bool initOledDisplay(TwoWire& wire, uint8_t i2cAddr);
  * @param uptimeMs Tiempo transcurrido desde el arranque en milisegundos.
  */
 void showOledTestScreen(uint32_t uptimeMs);
+
+/**
+ * @brief Muestra en la OLED las mediciones, modo, estado de bomba, errores e IP local.
+ */
+void showOledSystemStatus(const SystemState& state, const char* ipAddress);
 
 #endif // OLED_DISPLAY_H

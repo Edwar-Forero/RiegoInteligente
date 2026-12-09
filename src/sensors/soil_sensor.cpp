@@ -1,4 +1,5 @@
 #include "soil_sensor.h"
+#include "config.h"
 
 namespace {
 
@@ -57,7 +58,7 @@ SoilData readSoilSensor(int dryRaw, int wetRaw, uint8_t samples) {
     }
 
     data.raw = static_cast<int>(sum / count);
-    data.valid = (data.raw >= 0 && data.raw <= 4095);
+    data.valid = (data.raw >= SOIL_RAW_MIN_VALID && data.raw <= SOIL_RAW_MAX_VALID);
     data.calibrated = (dryRaw != wetRaw);
 
     if (data.calibrated) {

@@ -9,6 +9,18 @@ namespace {
 Adafruit_SSD1306* oled = nullptr;
 bool oledReady = false;
 
+const char* modeToShortText(SystemMode mode) {
+    switch (mode) {
+        case SystemMode::AUTO:
+            return "AUTO";
+        case SystemMode::MANUAL:
+            return "MANUAL";
+        case SystemMode::OFF:
+        default:
+            return "OFF";
+    }
+}
+
 } // namespace
 
 bool initOledDisplay(TwoWire& wire, uint8_t i2cAddr) {
@@ -62,6 +74,60 @@ void showOledTestScreen(uint32_t uptimeMs) {
 
     oled->setCursor(8, 52);
     oled->printf("Activo: %lu s", static_cast<unsigned long>(uptimeSec));
+
+    oled->display();
+}
+
+void showOledSystemStatus(const SystemState& state, const char* ipAddress) {
+    if (!oledReady || oled == nullptr) {
+        return;
+    }
+
+    oled->clearDisplay();
+    oled->setTextSize(1);
+
+    // Linea 1: Encabezado + modo
+    oled->setCursor(0, 0);
+    oled->printf("RIEGO   Modo: %s", modeToShortText(state.mode));
+    oled->drawLine(0, 10, OLED_WIDTH - 1, 10, SSD1306_WHITE);
+
+    // Linea 2: Humedad del suelo
+    oled->setCursor(0, 14);
+    if (state.sensors.soilValid) {
+        oled->printf("Suelo: %.1f%% (%d)", state.sensors.soilPercent, state.sensors.rawSoil);
+    } else {
+        oled->print(F("Suelo: ERROR SENSOR"));
+    }
+
+    // Linea 3: Temperatura y humedad ambiental
+    oled->setCursor(0, 26);
+    if (state.sensors.sht31Valid) {
+        oled->printf("Amb: %.1fC  %.0f%% HR", state.sensors.airTempC, state.sensors.airHumidity);
+    } else {
+        oled->print(F("Amb: SHT31 ERROR"));
+    }
+
+    // Linea 4: Estado de la bomba
+    oled->setCursor(0, 38);
+    if (!state.pump.relayReady) {
+        oled->print(F("Bomba: SIN POLARIDAD"));
+    } else if (state.pump.isRunning) {
+        oled->print(F("Bomba: ENCENDIDA"));
+    } else if (state.pump.inCooldown) {
+        oled->print(F("Bomba: ESPERA (COOL)"));
+    } else if (state.pump.timedOut) {
+        oled->print(F("Bomba: LIMITE TIEMPO"));
+    } else {
+        oled->print(F("Bomba: APAGADA"));
+    }
+
+    // Linea 5: IP o alerta
+    oled->setCursor(0, 52);
+    if (state.errorFlags != ERR_NONE && !state.sensors.soilValid) {
+        oled->printf("ERR: 0x%02X  %s", state.errorFlags, ipAddress ? ipAddress : "");
+    } else {
+        oled->printf("Web: %s", ipAddress ? ipAddress : "AP OFF");
+    }
 
     oled->display();
 }

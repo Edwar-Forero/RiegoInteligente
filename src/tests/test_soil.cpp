@@ -37,21 +37,16 @@ void loop() {
         lastReadMs = nowMs;
         const SoilData reading = readSoilSensor(SOIL_DRY_RAW, SOIL_WET_RAW, SOIL_ADC_SAMPLES);
 
-        if (!reading.valid) {
-            Serial.println(F("[SOIL] Error: lectura ADC invalida."));
-            return;
-        }
-
         if (reading.calibrated) {
-            Serial.printf("[SOIL] RAW: %4d | Humedad: %.1f %%\n",
-                          reading.raw, reading.percent);
+            Serial.printf("[SOIL] RAW: %4d | Humedad: %.1f %% | Valido: %s\n",
+                          reading.raw, reading.percent, reading.valid ? "SI" : "NO");
         } else {
             Serial.printf("[SOIL] RAW: %4d | (sin calibrar: medir en seco y humedo)\n",
                           reading.raw);
         }
 
-        if (reading.raw == 0 || reading.raw == 4095) {
-            Serial.println(F("[SOIL] Aviso: valor en extremo (0 o 4095), verifica cableado."));
+        if (!reading.valid) {
+            Serial.println(F("[SOIL] Aviso: lectura fuera de rango valido, verifica cableado."));
         }
     }
 }
