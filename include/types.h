@@ -58,8 +58,9 @@ struct PumpStatus {
 struct SystemState {
     SystemMode mode = SystemMode::OFF;
     uint8_t errorFlags = ERR_NONE;
-    float startThresholdPct = 35.0f;
-    float stopThresholdPct = 50.0f;
+    float startThresholdPct = 30.0f;
+    float stopThresholdPct = 55.0f;
+    uint32_t maxPumpRuntimeMs = 8000;
     SensorReadings sensors;
     PumpStatus pump;
 };

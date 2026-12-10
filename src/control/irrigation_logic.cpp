@@ -26,11 +26,12 @@ void syncPumpState(SystemState& state) {
 
 void initIrrigationLogic(SystemState& state, float startPct, float stopPct) {
     state.mode = SystemMode::OFF;
+    state.maxPumpRuntimeMs = MAX_PUMP_RUNTIME_MS;
     manualPumpDesired = false;
 
     if (!updateIrrigationThresholds(state, startPct, stopPct)) {
-        state.startThresholdPct = 35.0f;
-        state.stopThresholdPct = 50.0f;
+        state.startThresholdPct = SOIL_START_THRESHOLD_PCT;
+        state.stopThresholdPct = SOIL_STOP_THRESHOLD_PCT;
     }
 
     requestPumpStop(false);
@@ -46,12 +47,19 @@ void setIrrigationMode(SystemState& state, SystemMode newMode) {
     manualPumpDesired = false;
     clearPumpTimeoutFlag();
     requestPumpStop(false);
+    // No heredar el cooldown de una prueba manual al pasar a AUTO o OFF
+    clearPumpCooldown();
     syncPumpState(state);
 
     const char* modeLabel = (newMode == SystemMode::AUTO)     ? "AUTO"
                             : (newMode == SystemMode::MANUAL) ? "MANUAL"
                                                               : "OFF";
-    Serial.printf("[CTRL] Modo cambiado a %s\n", modeLabel);
+    Serial.printf("[CTRL] Modo cambiado a %s (suelo=%.1f%%, inicio=%.1f%%, parada=%.1f%%, valido=%s)\n",
+                  modeLabel,
+                  state.sensors.soilPercent,
+                  state.startThresholdPct,
+                  state.stopThresholdPct,
+                  state.sensors.soilValid ? "SI" : "NO");
 }
 
 bool setManualPumpCommand(SystemState& state, bool turnOn) {
@@ -67,8 +75,8 @@ bool setManualPumpCommand(SystemState& state, bool turnOn) {
         return true;
     }
 
-    // No arrancar manualmente si el rele no esta configurado o esta en cooldown
-    if (!getPumpStatus().relayReady || getPumpStatus().inCooldown) {
+    // En modo MANUAL permitimos encender aunque haya cooldown previo, respetando siempre maxRuntimeMs
+    if (!getPumpStatus().relayReady) {
         manualPumpDesired = false;
         syncPumpState(state);
         return false;
@@ -76,12 +84,25 @@ bool setManualPumpCommand(SystemState& state, bool turnOn) {
 
     manualPumpDesired = true;
     clearPumpTimeoutFlag();
-    const bool started = requestPumpStart();
+    const uint32_t manualLimitMs = (state.maxPumpRuntimeMs > MANUAL_MAX_RUNTIME_MS)
+                                     ? state.maxPumpRuntimeMs
+                                     : MANUAL_MAX_RUNTIME_MS;
+    const bool started = requestPumpStart(true, manualLimitMs);
     if (!started) {
         manualPumpDesired = false;
     }
     syncPumpState(state);
     return started;
+}
+
+bool updatePulseDurationSec(SystemState& state, uint32_t seconds) {
+    const uint32_t ms = seconds * 1000UL;
+    if (ms < MIN_PULSE_RUNTIME_MS || ms > MAX_PULSE_RUNTIME_CAP_MS) {
+        return false;
+    }
+    state.maxPumpRuntimeMs = ms;
+    setPumpMaxRuntimeMs(ms);
+    return true;
 }
 
 bool updateIrrigationThresholds(SystemState& state, float startPct, float stopPct) {

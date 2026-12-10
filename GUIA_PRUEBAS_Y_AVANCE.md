@@ -34,11 +34,11 @@ El proyecto está organizado para que **las pruebas individuales nunca interfier
 | **Etapa 1: Entorno y placa ESP32-S3** | Completada | Configurado `platformio.ini` (`esp32-s3-devkitm-1`, `921600`, `115200`). Probado en `COM5`: `ESP32-S3 (rev 2)`, `240 MHz`, `16 MB Flash`, `358,292 bytes` heap libre. |
 | **Etapa 2: Bus I2C, OLED y SHT31** | Completada | Pines `SDA=17`, `SCL=18` confirmados en placa. OLED detectada en `0x3C` y probada visualmente con éxito. SHT31 probado con éxito *(falta fijar su dirección `0x44` o `0x45` en `include/config.h`)*. |
 | **Etapa 3: Sensor capacitivo de suelo** | Completada (calibración inicial) | Pin `GPIO 4` (`ADC1`) asignado. Calibración inicial medida: `SOIL_DRY_RAW = 3324`, `SOIL_WET_RAW = 1400` *(ajustar al sustrato real en Etapa 8)*. |
-| **Etapa 4: Integración pantalla + sensores** | Código listo | Pantalla OLED muestra humedad del suelo, temp/humedad ambiental, modo, bomba e IP local. |
-| **Etapa 5: Relé y minibomba** | Código listo (falta polaridad) | `pump_controller` y entorno aislado `test_pump` listos en `GPIO 5`. Falta verificar si el relé dispara en `HIGH` o `LOW` y fijar `RELAY_ACTIVE_LEVEL` en `include/config.h`. |
-| **Etapa 6: Lógica automática** | Código listo | Histéresis (`35 %` / `50 %`), `MAX_PUMP_RUNTIME_MS` (`10 s`), `PUMP_COOLDOWN_MS` (`60 s`) y bloqueo ante errores. |
-| **Etapa 7: Interfaz web local** | Código listo | AP `RiegoInteligente-AP` (clave `riego1234`, `http://192.168.4.1`) con consulta y control `AUTO`/`MANUAL`/`OFF`. |
-| **Etapa 8: Pruebas en sustrato real** | Pendiente | Montaje físico completo, ajuste final de umbrales y validaciones de seguridad. |
+| **Etapa 4: Integración pantalla + sensores** | Completada | Pantalla OLED muestra humedad del suelo, temp/humedad ambiental, modo, bomba e IP local. |
+| **Etapa 5: Relé y minibomba** | Completada | `pump_controller` y `test_pump` validados en `GPIO 5` con driver `2N2222A` + `1 kΩ`, `RELAY_ACTIVE_LEVEL = HIGH`, diodo `RL207` y cargador `5 V / 2 A`. |
+| **Etapa 6: Lógica automática** | Completada | Histéresis (`30 %` / `55 %`), pulso `8 s` (ajustable `1–30 s` en web), límite manual `20 s`, cooldown `30 s` y bloqueo ante errores. |
+| **Etapa 7: Interfaz web local** | Completada | AP `RiegoInteligente-AP` (clave `riego1234`, `http://192.168.4.1`) con mata animada, modos y dosis por tamaño de matera. |
+| **Etapa 8: Pruebas en sustrato real** | Completada | Calibración medida en plantas reales (`SOIL_DRY_RAW = 3250`, `SOIL_WET_RAW = 1220`) y validación en automático y manual. |
 
 ---
 

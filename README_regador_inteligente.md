@@ -17,11 +17,7 @@ de la bomba y una interfaz web local para consultar el estado del
 sistema. La lógica deberá estar organizada por módulos para facilitar
 futuras mejoras.
 
-> Importante: las referencias y características que se indican como
-> identificadas provienen de los componentes disponibles y de la
-> información suministrada. Los pines, direcciones I2C, polaridad del
-> relé y algunos detalles eléctricos todavía deben comprobarse
-> físicamente antes de fijarlos en el código.
+> Estado actual: **Sistema funcional completo e integrado.** Los pines GPIO, la dirección I2C de la OLED (`0x3C`), la polaridad del relé mediante etapa NPN (`2N2222A` + `1 kΩ`), la calibración real del sensor de suelo y la interfaz web local ya fueron validados físicamente sobre el montaje real.
 
 ## 2. Objetivos
 
@@ -187,7 +183,7 @@ agronómica definitiva:
 -   Iniciar riego si la humedad calculada baja de 35 %.
 -   Detener el riego cuando alcance 50 %.
 
-Los valores definitivos se ajustarán según el tipo de planta y sustrato.
+Los valores definitivos ya fueron calibrados inicialmente con plantas reales (`SOIL_DRY_RAW = 3250`, `SOIL_WET_RAW = 1220`, `SOIL_START_THRESHOLD_PCT = 30 %`, `SOIL_STOP_THRESHOLD_PCT = 55 %`), y tanto los umbrales como la duración del pulso (`1–30 s` según el tamaño de la matera) se pueden ajustar desde la interfaz web.
 
 ### 5.4 Protecciones de la bomba
 
@@ -323,24 +319,22 @@ HIGH y debe comprobarse primero con una prueba segura.
 -   Visual Studio Code.
 -   Extensión PlatformIO IDE.
 -   Framework Arduino para ESP32.
--   Cable USB de datos.
--   Monitor serie de PlatformIO.
+-   Cable USB de datos (conectado al puerto **UART derecho** de la placa para ver Serial).
+-   Monitor serie de PlatformIO (`115200` baudios).
 
-### Configuración inicial propuesta
+### Configuración implementada (`platformio.ini`)
 
-La configuración exacta de `board` debe confirmarse con el modelo
-concreto de la placa y el listado de placas de PlatformIO. No se debe
-asumir que todas las placas ESP32-S3 N16R8 usan exactamente la misma
-definición.
-
-Ejemplo de estructura inicial de `platformio.ini` (el identificador
-`board` es provisional y debe verificarse antes de compilar):
+La placa funcionó correctamente con la definición `esp32-s3-devkitm-1` (reportando `ESP32-S3 rev 2`, `240 MHz`, `16 MB Flash`), separando el entorno principal (`esp32-s3-devkitm-1`, que excluye `src/tests/`) de los entornos aislados de prueba (`test_board`, `test_i2c_scanner`, `test_oled`, `test_sht31`, `test_soil`, `test_pump`):
 
 ``` ini
-[env:esp32-s3]
+[platformio]
+default_envs = esp32-s3-devkitm-1
+
+[common]
 platform = espressif32
-board = esp32-s3-devkitc-1
+board = esp32-s3-devkitm-1
 framework = arduino
+upload_speed = 921600
 monitor_speed = 115200
 
 lib_deps =
@@ -348,11 +342,6 @@ lib_deps =
     adafruit/Adafruit SSD1306
     adafruit/Adafruit SHT31 Library
 ```
-
-Si la definición de placa seleccionada no coincide con la placa física,
-se debe elegir la definición correcta antes de continuar. También puede
-ser necesario configurar el método de carga USB, el puerto y parámetros
-de memoria según la placa.
 
 ### Librerías previstas
 
@@ -372,33 +361,52 @@ ADC del framework, sin necesitar inicialmente una librería externa.
 El proyecto debe dividirse en archivos por responsabilidad. Evitar
 concentrar todo el firmware en `main.cpp`.
 
-Estructura propuesta:
+Estructura implementada:
 
 ``` text
-regador-inteligente/
+riego_inteligente/
 ├── platformio.ini
+├── GUIA_ARMADO_Y_CONEXIONES.md
+├── GUIA_PRUEBAS_Y_AVANCE.md
+├── README_regador_inteligente.md
+├── docs/
+│   ├── diagrama_armazon.svg
+│   ├── diagrama_cableado.svg
+│   ├── guia_armado_visual.html
+│   └── Documentacion_Riego_Inteligente.pdf
 ├── include/
 │   ├── config.h
 │   ├── pins.h
 │   └── types.h
-├── src/
-│   ├── main.cpp
-│   ├── sensors/
-│   │   ├── soil_sensor.h
-│   │   └── soil_sensor.cpp
-│   ├── actuators/
-│   │   ├── pump_controller.h
-│   │   └── pump_controller.cpp
-│   ├── display/
-│   │   ├── oled_display.h
-│   │   └── oled_display.cpp
-│   ├── control/
-│   │   ├── irrigation_logic.h
-│   │   └── irrigation_logic.cpp
-│   └── web/
-│       ├── web_server.h
-│       └── web_server.cpp
-└── README.md
+└── src/
+    ├── main.cpp
+    ├── bus/
+    │   ├── i2c_scanner.h
+    │   └── i2c_scanner.cpp
+    ├── sensors/
+    │   ├── sht31_sensor.h
+    │   ├── sht31_sensor.cpp
+    │   ├── soil_sensor.h
+    │   └── soil_sensor.cpp
+    ├── actuators/
+    │   ├── pump_controller.h
+    │   └── pump_controller.cpp
+    ├── display/
+    │   ├── oled_display.h
+    │   └── oled_display.cpp
+    ├── control/
+    │   ├── irrigation_logic.h
+    │   └── irrigation_logic.cpp
+    ├── web/
+    │   ├── web_server.h
+    │   └── web_server.cpp
+    └── tests/
+        ├── test_board.cpp
+        ├── test_i2c_scanner.cpp
+        ├── test_oled.cpp
+        ├── test_sht31.cpp
+        ├── test_soil.cpp
+        └── test_pump.cpp
 ```
 
 ### Responsabilidad de cada módulo
@@ -611,20 +619,15 @@ El proyecto se considerará funcional cuando:
 -   El sistema no se bloquee durante las lecturas, actualizaciones de
     pantalla o solicitudes web.
 
-## 16. Decisiones pendientes antes del cableado definitivo
+## 16. Configuración física verificada en el montaje real
 
-1.  Confirmar el modelo exacto de la placa de desarrollo y su pinout.
-2.  Elegir GPIO para ADC, SDA, SCL y entrada de control del relé.
-3.  Escanear y registrar las direcciones I2C reales de OLED y SHT31.
-4.  Confirmar que el sensor capacitivo admite alimentación de 3.3 V y
-    verificar su salida analógica.
-5.  Confirmar la compatibilidad del módulo de relé de 5 V con la señal
-    lógica de 3.3 V de la ESP32-S3.
-6.  Identificar la corriente nominal y de arranque de la bomba para
-    seleccionar una fuente adecuada.
-7.  Comprobar si el relé se activa con LOW o con HIGH.
-8.  Definir los umbrales iniciales después de calibrar el sensor en el
-    sustrato real.
+1.  **Placa confirmada:** `ESP32-S3-N16R8` (doble puerto USB-C; usar el puerto **UART derecho** para monitor serie).
+2.  **Pines GPIO fijados en `include/pins.h`:** `PIN_I2C_SDA = 17`, `PIN_I2C_SCL = 18`, `PIN_SOIL_ADC = 4` (`ADC1`), `PIN_RELAY = 5`.
+3.  **Bus I2C:** OLED SSD1306 confirmada en `0x3C`; SHT31 autodetectado (`0x44`/`0x45`).
+4.  **Sensor capacitivo:** validado a `3.3 V` con calibración real en tierra (`SOIL_DRY_RAW = 3250`, `SOIL_WET_RAW = 1220`).
+5.  **Etapa de potencia y relé (`HW-307`):** el módulo resultó activo en `LOW` a `5 V`, por lo que se integró un **driver NPN (`2N2222A 331`) + resistencia `1 kΩ`** (`RELAY_ACTIVE_LEVEL = HIGH`) alimentado desde fuente externa `5 V / 2 A`, más **diodo flyback `RL207`** en paralelo con la minibomba `2100198`.
+6.  **Tiempos de seguridad (`include/config.h`):** pulso automático inicial `8 s` (ajustable `1–30 s` en web), límite manual `20 s` y *cooldown* automático `30 s`.
+7.  **Interfaz web:** Access Point `RiegoInteligente-AP` (clave `riego1234`) accesible en `http://192.168.4.1`.
 
 ## 17. Instrucciones para el asistente de programación (Antigravity)
 

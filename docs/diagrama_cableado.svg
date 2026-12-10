@@ -1,79 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880" width="1200" height="880" font-family="Segoe UI, Arial, sans-serif">
-  <defs>
-    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5">
-      <circle cx="5" cy="5" r="4" fill="#1e293b"/>
-    </marker>
-  </defs>
-
-  <!-- Fondo -->
   <rect width="1200" height="880" fill="#f8fafc"/>
   <text x="600" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#0f172a">
-    Diagrama Completo de Cableado — Regador Inteligente (ESP32-S3-N16R8)
+    Diagrama Completo de Cableado — Doble Protoboard (ESP32-S3-N16R8)
   </text>
   <text x="600" y="54" text-anchor="middle" font-size="13" fill="#475569">
-    * Nota: El pin GPIO 5 para el rele (IN) se conecta solo despues de verificar la polaridad y compatibilidad 3.3 V con la fuente externa de 5 V.
+    Protoboard Izquierda = Zona 3.3 V (ESP32 + OLED + SHT31 + Suelo) | Protoboard Derecha = Zona 5 V (2N2222A + Rele + Bomba + RL207) | Todo en filas 1..30
   </text>
 
   <!-- ================= ESP32-S3-N16R8 ================= -->
   <rect x="40" y="80" width="230" height="340" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
   <rect x="95" y="92" width="120" height="58" rx="4" fill="#94a3b8" stroke="#cbd5e1"/>
   <text x="155" y="118" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">ESP32-S3</text>
-  <text x="155" y="135" text-anchor="middle" font-size="11" fill="#0f172a">N16R8</text>
-  <text x="155" y="170" text-anchor="middle" font-size="11" fill="#cbd5e1">Lado Izquierdo</text>
+  <text x="155" y="135" text-anchor="middle" font-size="11" fill="#0f172a">N16R8 (col j1..j21)</text>
+  <text x="155" y="170" text-anchor="middle" font-size="11" fill="#cbd5e1">Lado Izquierdo (f..i libres)</text>
 
-  <!-- Pines ESP32-S3 -->
   <circle cx="255" cy="190" r="5" fill="#fb923c"/>
-  <text x="242" y="194" text-anchor="end" font-size="13" font-weight="bold" fill="#fed7aa">3V3</text>
+  <text x="242" y="194" text-anchor="end" font-size="13" font-weight="bold" fill="#fed7aa">3V3 (fila 1)</text>
 
   <circle cx="255" cy="230" r="5" fill="#4ade80"/>
-  <text x="242" y="234" text-anchor="end" font-size="13" font-weight="bold" fill="#bbf7d0">GPIO 4 (ADC1)</text>
+  <text x="242" y="234" text-anchor="end" font-size="13" font-weight="bold" fill="#bbf7d0">GPIO 4 (fila 4)</text>
 
   <circle cx="255" cy="270" r="5" fill="#22d3ee"/>
-  <text x="242" y="274" text-anchor="end" font-size="13" font-weight="bold" fill="#a5f3fc">GPIO 5* (Rele)</text>
+  <text x="242" y="274" text-anchor="end" font-size="13" font-weight="bold" fill="#a5f3fc">GPIO 5 (fila 5)</text>
 
   <circle cx="255" cy="310" r="5" fill="#60a5fa"/>
-  <text x="242" y="314" text-anchor="end" font-size="13" font-weight="bold" fill="#bfdbfe">GPIO 17 (SDA)</text>
+  <text x="242" y="314" text-anchor="end" font-size="13" font-weight="bold" fill="#bfdbfe">GPIO 17 (fila 10)</text>
 
   <circle cx="255" cy="350" r="5" fill="#c084fc"/>
-  <text x="242" y="354" text-anchor="end" font-size="13" font-weight="bold" fill="#e9d5ff">GPIO 18 (SCL)</text>
+  <text x="242" y="354" text-anchor="end" font-size="13" font-weight="bold" fill="#e9d5ff">GPIO 18 (fila 11)</text>
 
   <circle cx="255" cy="390" r="5" fill="#94a3b8"/>
-  <text x="242" y="394" text-anchor="end" font-size="13" font-weight="bold" fill="#e2e8f0">GND</text>
+  <text x="242" y="394" text-anchor="end" font-size="13" font-weight="bold" fill="#e2e8f0">GND (fila 21)</text>
 
   <!-- ================= PROTOBOARD ================= -->
   <rect x="340" y="80" width="440" height="340" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
-  <text x="560" y="102" text-anchor="middle" font-size="15" font-weight="bold" fill="#334155">PROTOBOARD (Nodos Compartidos)</text>
+  <text x="560" y="102" text-anchor="middle" font-size="15" font-weight="bold" fill="#334155">DOBLE PROTOBOARD (Filas 1..30)</text>
 
-  <!-- Riel Superior GND -->
   <rect x="360" y="114" width="400" height="26" rx="4" fill="#e2e8f0" stroke="#475569"/>
-  <text x="560" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">RIEL (-) : GND COMUN (ESP32 + Fuente 5V + Modulos)</text>
+  <text x="560" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">RIEL (-) IZQ : GND COMUN (ESP32 g21 + OLED + SHT31 + Suelo)</text>
 
-  <!-- Riel Superior 3.3V -->
   <rect x="360" y="150" width="400" height="26" rx="4" fill="#ffedd5" stroke="#ea580c"/>
-  <text x="560" y="168" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">RIEL (+) : 3.3 V (Solo OLED, SHT31 y Sensor Suelo)</text>
+  <text x="560" y="168" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">RIEL (+) IZQ : 3.3 V (ESP32 g1 -&gt; OLED, SHT31, Suelo)</text>
 
-  <!-- Fila SDA -->
   <rect x="380" y="210" width="360" height="34" rx="5" fill="#dbeafe" stroke="#2563eb"/>
-  <text x="560" y="232" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">Fila Bus I2C - SDA (GPIO 17 &lt;-&gt; OLED + SHT31)</text>
+  <text x="560" y="232" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">Fila 24 Izq (Bus SDA) : GPIO 17 (g10) + OLED + SHT31</text>
 
-  <!-- Fila SCL -->
   <rect x="380" y="262" width="360" height="34" rx="5" fill="#f3e8ff" stroke="#7c3aed"/>
-  <text x="560" y="284" text-anchor="middle" font-size="13" font-weight="bold" fill="#5b21b6">Fila Bus I2C - SCL (GPIO 18 &lt;-&gt; OLED SCK + SHT31 SCL)</text>
+  <text x="560" y="284" text-anchor="middle" font-size="13" font-weight="bold" fill="#5b21b6">Fila 25 Izq (Bus SCL) : GPIO 18 (g11) + OLED SCK + SHT31</text>
 
-  <!-- Advertencia separacion -->
   <text x="560" y="324" text-anchor="middle" font-size="11" font-weight="bold" fill="#b91c1c">
-    NUNCA unir el riel de 3.3 V con el riel de 5 V
+    NUNCA mezclar Riel (+) Izq (3.3 V) con Riel (+) Der (5 V)
   </text>
 
-  <!-- Riel Inferior 5V -->
   <rect x="360" y="344" width="400" height="26" rx="4" fill="#fee2e2" stroke="#dc2626"/>
-  <text x="560" y="362" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">RIEL (+) INFERIOR : 5 V EXTERNO (Solo Rele VCC y COM)</text>
+  <text x="560" y="362" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">RIEL (+) DER : +5 V EXTERNO (Cargador + Rele VCC y COM)</text>
 
-  <!-- Riel Inferior GND -->
   <rect x="360" y="380" width="400" height="26" rx="4" fill="#e2e8f0" stroke="#475569"/>
-  <text x="560" y="398" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">RIEL (-) INFERIOR : GND COMUN (Puenteado al riel GND superior)</text>
+  <text x="560" y="398" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">RIEL (-) DER : GND COMUN (Puenteado a Riel (-) Izq fila 28)</text>
 
-  <!-- Puente vertical entre rieles GND -->
   <path d="M 760 127 L 772 127 L 772 393 L 760 393" fill="none" stroke="#111827" stroke-width="3"/>
 
   <!-- ================= OLED SSD1306 ================= -->
@@ -116,86 +100,91 @@
   <circle cx="275" cy="585" r="5" fill="#94a3b8"/>
   <text x="262" y="589" text-anchor="end" font-size="12" font-weight="bold" fill="#e2e8f0">GND</text>
   <circle cx="275" cy="615" r="5" fill="#4ade80"/>
-  <text x="262" y="619" text-anchor="end" font-size="12" font-weight="bold" fill="#bbf7d0">AOUT</text>
+  <text x="262" y="619" text-anchor="end" font-size="12" font-weight="bold" fill="#bbf7d0">AOUT (a g4)</text>
 
-  <!-- ================= MODULO RELE HW-307 ================= -->
-  <rect x="350" y="465" width="420" height="235" rx="8" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
-  <text x="560" y="492" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">Modulo Rele HW-307 (JQC3F-05VDC-C)</text>
+  <!-- ================= MODULO RELE HW-307 + DRIVER 2N2222A ================= -->
+  <rect x="330" y="465" width="465" height="245" rx="8" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+  <text x="562" y="490" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">Driver 2N2222A + R 1k + Modulo Rele HW-307</text>
 
-  <!-- Pines control (izquierda del bloque rele) -->
-  <rect x="366" y="515" width="145" height="125" rx="6" fill="#0f172a" stroke="#60a5fa"/>
-  <text x="438" y="535" text-anchor="middle" font-size="11" fill="#93c5fd">Control (3 pines)</text>
-  <circle cx="380" cy="560" r="5" fill="#22d3ee"/>
-  <text x="394" y="564" font-size="13" font-weight="bold" fill="#a5f3fc">IN</text>
-  <circle cx="380" cy="592" r="5" fill="#94a3b8"/>
-  <text x="394" y="596" font-size="13" font-weight="bold" fill="#e2e8f0">GND</text>
-  <circle cx="380" cy="624" r="5" fill="#f87171"/>
-  <text x="394" y="628" font-size="13" font-weight="bold" fill="#fecaca">VCC (5V)</text>
+  <!-- Driver NPN -->
+  <rect x="344" y="510" width="132" height="145" rx="6" fill="#0f172a" stroke="#22d3ee"/>
+  <text x="410" y="530" text-anchor="middle" font-size="11" font-weight="bold" fill="#a5f3fc">2N2222A (Der.)</text>
+  <text x="410" y="550" text-anchor="middle" font-size="11" fill="#fde68a">R 1k: g18 - g21</text>
+  <text x="410" y="572" text-anchor="middle" font-size="11" fill="#e2e8f0">E (h20) -&gt; GND</text>
+  <text x="410" y="594" text-anchor="middle" font-size="11" fill="#fef08a">B (h21) &lt;- R 1k</text>
+  <text x="410" y="616" text-anchor="middle" font-size="11" fill="#a5f3fc">C (h22) -&gt; IN</text>
+  <text x="410" y="640" text-anchor="middle" font-size="10" fill="#94a3b8">Cara plana a IZQ</text>
 
-  <!-- Bornera tornillos (derecha del bloque rele) -->
-  <rect x="555" y="515" width="198" height="145" rx="6" fill="#eff6ff" stroke="#1e40af"/>
-  <text x="654" y="535" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">Tornillos (de arriba a abajo)</text>
-  <circle cx="738" cy="562" r="6" fill="#dc2626"/>
-  <text x="724" y="566" text-anchor="end" font-size="12" font-weight="bold" fill="#991b1b">NO (常开) -&gt; Bomba +</text>
-  <circle cx="738" cy="598" r="6" fill="#dc2626"/>
-  <text x="724" y="602" text-anchor="end" font-size="12" font-weight="bold" fill="#991b1b">COM (公共端) &lt;- +5V</text>
-  <circle cx="738" cy="634" r="6" fill="#94a3b8"/>
-  <text x="724" y="638" text-anchor="end" font-size="12" font-weight="bold" fill="#475569">NC (常闭) - VACIO</text>
+  <!-- Pines control rele -->
+  <rect x="490" y="510" width="95" height="135" rx="6" fill="#0f172a" stroke="#60a5fa"/>
+  <text x="537" y="530" text-anchor="middle" font-size="11" fill="#93c5fd">Rele Pines</text>
+  <circle cx="502" cy="560" r="5" fill="#22d3ee"/>
+  <text x="514" y="564" font-size="12" font-weight="bold" fill="#a5f3fc">IN</text>
+  <circle cx="502" cy="592" r="5" fill="#94a3b8"/>
+  <text x="514" y="596" font-size="12" font-weight="bold" fill="#e2e8f0">GND</text>
+  <circle cx="502" cy="624" r="5" fill="#f87171"/>
+  <text x="514" y="628" font-size="12" font-weight="bold" fill="#fecaca">VCC 5V</text>
 
-  <text x="560" y="684" text-anchor="middle" font-size="11" fill="#dbeafe">
-    * Si el rele fuera activo en LOW con &gt;3.3V en IN, usar transistor NPN + resistencia 1k
+  <!-- Bornera tornillos -->
+  <rect x="598" y="510" width="184" height="145" rx="6" fill="#eff6ff" stroke="#1e40af"/>
+  <text x="690" y="530" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">Tornillos (arriba-abajo)</text>
+  <circle cx="768" cy="562" r="6" fill="#dc2626"/>
+  <text x="754" y="566" text-anchor="end" font-size="11" font-weight="bold" fill="#991b1b">NO (常开) -&gt; j25</text>
+  <circle cx="768" cy="598" r="6" fill="#dc2626"/>
+  <text x="754" y="602" text-anchor="end" font-size="11" font-weight="bold" fill="#991b1b">COM (公共端) &lt;- +5V</text>
+  <circle cx="768" cy="634" r="6" fill="#94a3b8"/>
+  <text x="754" y="638" text-anchor="end" font-size="11" font-weight="bold" fill="#475569">NC (常闭) - VACIO</text>
+
+  <text x="562" y="690" text-anchor="middle" font-size="11" fill="#dbeafe">
+    GPIO 5 HIGH -&gt; satura 2N2222A -&gt; lleva IN a GND -&gt; activa rele sin pasar 5V al ESP32
   </text>
 
-  <!-- ================= FUENTE EXTERNA 5V + BORNERA ================= -->
+  <!-- ================= FUENTE EXTERNA 5V ================= -->
   <rect x="850" y="445" width="310" height="130" rx="8" fill="#7f1d1d" stroke="#450a0a" stroke-width="2"/>
-  <text x="1005" y="472" text-anchor="middle" font-size="14" font-weight="bold" fill="#fee2e2">Fuente Externa 5 V / 2 A</text>
-  <text x="1005" y="490" text-anchor="middle" font-size="11" fill="#fecaca">Adaptador Jack DC a Bornera (+/-)</text>
+  <text x="1005" y="472" text-anchor="middle" font-size="14" font-weight="bold" fill="#fee2e2">Cargador 5 V / 2 A</text>
+  <text x="1005" y="490" text-anchor="middle" font-size="11" fill="#fecaca">Cable USB / Bornera al Riel Derecho</text>
 
   <circle cx="865" cy="520" r="6" fill="#f87171"/>
-  <text x="878" y="524" font-size="13" font-weight="bold" fill="#fecaca">Tornillo (+) +5V</text>
+  <text x="878" y="524" font-size="13" font-weight="bold" fill="#fecaca">(+) +5V -&gt; Riel Rojo Der</text>
   <circle cx="865" cy="552" r="6" fill="#94a3b8"/>
-  <text x="878" y="556" font-size="13" font-weight="bold" fill="#e2e8f0">Tornillo (-) GND</text>
+  <text x="878" y="556" font-size="13" font-weight="bold" fill="#e2e8f0">(-) GND -&gt; Riel Azul Der</text>
 
-  <!-- ================= BOMBA 2100198 + DIODO 1N4007 ================= -->
+  <!-- ================= BOMBA 2100198 + DIODO RL207 ================= -->
   <rect x="850" y="610" width="310" height="175" rx="8" fill="#0f766e" stroke="#115e59" stroke-width="2"/>
   <text x="1005" y="636" text-anchor="middle" font-size="14" font-weight="bold" fill="#ccfbf1">Minibomba 2100198 (3-6V)</text>
   <text x="1005" y="654" text-anchor="middle" font-size="11" fill="#99f6e4">Sumergida en deposito de agua</text>
 
   <circle cx="865" cy="684" r="6" fill="#ef4444"/>
-  <text x="878" y="688" font-size="12" font-weight="bold" fill="#fee2e2">Cable Rojo (+)</text>
+  <text x="878" y="688" font-size="12" font-weight="bold" fill="#fee2e2">Cable Rojo (+) -&gt; g25</text>
 
   <circle cx="865" cy="744" r="6" fill="#111827"/>
-  <text x="878" y="748" font-size="12" font-weight="bold" fill="#f1f5f9">Cable Negro (-)</text>
+  <text x="878" y="748" font-size="12" font-weight="bold" fill="#f1f5f9">Cable Negro (-) -&gt; g26</text>
 
-  <!-- Diodo 1N4007 -->
+  <!-- Diodo RL207 -->
   <line x1="1030" y1="684" x2="1030" y2="744" stroke="#fde047" stroke-width="2"/>
   <rect x="1018" y="700" width="24" height="28" rx="3" fill="#1e293b" stroke="#fde047" stroke-width="2"/>
   <rect x="1018" y="700" width="24" height="6" fill="#e2e8f0"/>
-  <text x="1050" y="712" font-size="11" font-weight="bold" fill="#fef08a">Diodo 1N4007</text>
-  <text x="1050" y="726" font-size="10" fill="#fef9c3">Banda gris hacia (+)</text>
+  <text x="1050" y="712" font-size="11" font-weight="bold" fill="#fef08a">Diodo RL207</text>
+  <text x="1050" y="726" font-size="10" fill="#fef9c3">Gris en h25 (+)</text>
   <line x1="871" y1="684" x2="1030" y2="684" stroke="#ef4444" stroke-width="2"/>
   <line x1="871" y1="744" x2="1030" y2="744" stroke="#111827" stroke-width="2"/>
 
   <!-- ================= CABLES DE CONEXION ================= -->
-  <!-- ESP32 -> Protoboard -->
   <path d="M 260 190 L 310 190 L 310 163 L 360 163" fill="none" stroke="#ea580c" stroke-width="3"/>
   <path d="M 260 390 L 300 390 L 300 127 L 360 127" fill="none" stroke="#111827" stroke-width="3"/>
   <path d="M 260 310 L 325 310 L 325 227 L 380 227" fill="none" stroke="#2563eb" stroke-width="3"/>
   <path d="M 260 350 L 332 350 L 332 279 L 380 279" fill="none" stroke="#7c3aed" stroke-width="3"/>
 
-  <!-- ESP32 GPIO 4 -> Sensor Suelo AOUT -->
   <path d="M 260 230 L 292 230 L 292 615 L 280 615" fill="none" stroke="#16a34a" stroke-width="3"/>
-
-  <!-- Sensor Suelo VCC & GND -> Protoboard -->
   <path d="M 280 555 L 315 555 L 315 163 L 360 163" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6,3"/>
   <path d="M 280 585 L 306 585 L 306 393 L 360 393" fill="none" stroke="#111827" stroke-width="2.5" stroke-dasharray="6,3"/>
 
-  <!-- ESP32 GPIO 5 -> Rele IN -->
-  <path d="M 260 270 L 320 270 L 320 560 L 375 560" fill="none" stroke="#0891b2" stroke-width="3"/>
+  <!-- GPIO 5 -> Driver -> IN -->
+  <path d="M 260 270 L 320 270 L 320 560 L 344 560" fill="none" stroke="#0891b2" stroke-width="3"/>
+  <path d="M 476 560 L 497 560" fill="none" stroke="#0891b2" stroke-width="3"/>
 
-  <!-- Rele GND & VCC -> Protoboard rieles inferiores -->
-  <path d="M 375 592 L 335 592 L 335 393 L 360 393" fill="none" stroke="#111827" stroke-width="3"/>
-  <path d="M 375 624 L 343 624 L 343 357 L 360 357" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <path d="M 497 592 L 484 592 L 484 442 L 335 442 L 335 393 L 360 393" fill="none" stroke="#111827" stroke-width="2.5"/>
+  <path d="M 497 624 L 480 624 L 480 434 L 343 434 L 343 357 L 360 357" fill="none" stroke="#dc2626" stroke-width="2.5"/>
 
   <!-- OLED -> Protoboard -->
   <path d="M 860 112 L 800 112 L 800 127 L 760 127" fill="none" stroke="#111827" stroke-width="3"/>
@@ -209,36 +198,27 @@
   <path d="M 860 336 L 820 336 L 820 279 L 740 279" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
   <path d="M 860 366 L 830 366 L 830 227 L 740 227" fill="none" stroke="#2563eb" stroke-width="2.5"/>
 
-  <!-- Fuente 5V -> Riel inferior 5V & GND -->
-  <path d="M 859 520 L 800 520 L 800 357 L 760 357" fill="none" stroke="#dc2626" stroke-width="3.5"/>
-  <path d="M 859 552 L 790 552 L 790 393 L 760 393" fill="none" stroke="#111827" stroke-width="3.5"/>
+  <!-- Fuente 5V -> Riel derecho + COM -->
+  <path d="M 859 520 L 805 520 L 805 357 L 760 357" fill="none" stroke="#dc2626" stroke-width="3.5"/>
+  <path d="M 859 552 L 792 552 L 792 393 L 760 393" fill="none" stroke="#111827" stroke-width="3.5"/>
+  <path d="M 805 520 L 805 598 L 774 598" fill="none" stroke="#dc2626" stroke-width="3.5"/>
 
-  <!-- Fuente +5V -> Rele COM -->
-  <path d="M 800 520 L 800 598 L 744 598" fill="none" stroke="#dc2626" stroke-width="3.5"/>
-
-  <!-- Rele NO -> Bomba Rojo (+) -->
-  <path d="M 744 562 L 822 562 L 822 684 L 859 684" fill="none" stroke="#b91c1c" stroke-width="3.5"/>
-
-  <!-- Bomba Negro (-) -> Fuente (-) GND -->
-  <path d="M 859 744 L 812 744 L 812 552 L 859 552" fill="none" stroke="#111827" stroke-width="3.5"/>
+  <!-- Rele NO -> Bomba + | Bomba - -> GND -->
+  <path d="M 774 562 L 822 562 L 822 684 L 859 684" fill="none" stroke="#b91c1c" stroke-width="3.5"/>
+  <path d="M 859 744 L 815 744 L 815 552 L 859 552" fill="none" stroke="#111827" stroke-width="3.5"/>
 
   <!-- ================= LEYENDA ================= -->
   <rect x="40" y="805" width="1120" height="55" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
   <line x1="65" y1="832" x2="105" y2="832" stroke="#ea580c" stroke-width="4"/>
   <text x="115" y="836" font-size="12" fill="#0f172a">3.3 V (Sensores + OLED)</text>
-
   <line x1="275" y1="832" x2="315" y2="832" stroke="#dc2626" stroke-width="4"/>
   <text x="325" y="836" font-size="12" fill="#0f172a">5 V Externo (Rele + Bomba)</text>
-
   <line x1="505" y1="832" x2="545" y2="832" stroke="#111827" stroke-width="4"/>
   <text x="555" y="836" font-size="12" fill="#0f172a">GND Comun</text>
-
   <line x1="655" y1="832" x2="695" y2="832" stroke="#2563eb" stroke-width="4"/>
   <text x="705" y="836" font-size="12" fill="#0f172a">I2C SDA (GPIO 17)</text>
-
   <line x1="835" y1="832" x2="875" y2="832" stroke="#7c3aed" stroke-width="4"/>
   <text x="885" y="836" font-size="12" fill="#0f172a">I2C SCL (GPIO 18)</text>
-
   <line x1="1015" y1="832" x2="1055" y2="832" stroke="#16a34a" stroke-width="4"/>
   <text x="1065" y="836" font-size="12" fill="#0f172a">ADC (GPIO 4)</text>
 </svg>

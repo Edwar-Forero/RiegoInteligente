@@ -111,7 +111,7 @@ void loop() {
 
     // Atender servidor web y protecciones de tiempo de la bomba en cada ciclo
     handleWebServer();
-    updatePumpProtections(nowMs);
+    updatePumpProtections(millis());
 
     if (nowMs - lastSensorReadMs >= SENSOR_READ_INTERVAL_MS) {
         lastSensorReadMs = nowMs;

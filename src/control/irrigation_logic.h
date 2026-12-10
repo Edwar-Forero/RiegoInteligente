@@ -27,6 +27,12 @@ bool setManualPumpCommand(SystemState& state, bool turnOn);
 bool updateIrrigationThresholds(SystemState& state, float startPct, float stopPct);
 
 /**
+ * @brief Valida y actualiza el tiempo maximo por pulso de riego (segun tamano de matera).
+ * @return true si el valor en segundos esta dentro del rango permitido.
+ */
+bool updatePulseDurationSec(SystemState& state, uint32_t seconds);
+
+/**
  * @brief Evalua sensores, errores y modo actual para decidir el estado de la bomba.
  */
 void evaluateIrrigationLogic(SystemState& state);

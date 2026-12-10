@@ -29,6 +29,13 @@ bool initOledDisplay(TwoWire& wire, uint8_t i2cAddr) {
         return false;
     }
 
+    wire.beginTransmission(i2cAddr);
+    if (wire.endTransmission() != 0) {
+        Serial.printf("[OLED] Error: pantalla no responde en I2C 0x%02X. Revisa SDA/SCL/3.3V.\n", i2cAddr);
+        oledReady = false;
+        return false;
+    }
+
     if (oled == nullptr) {
         oled = new Adafruit_SSD1306(OLED_WIDTH, OLED_HEIGHT, &wire, -1);
     }

@@ -5,7 +5,8 @@ namespace {
 int8_t configuredPin = -1;
 int8_t activeLogicLevel = -1;
 int8_t inactiveLogicLevel = LOW;
-uint32_t maxRuntimeLimitMs = 10000;
+uint32_t defaultMaxRuntimeMs = 4000;
+uint32_t activeRunLimitMs = 4000;
 uint32_t cooldownLimitMs = 60000;
 
 PumpStatus status;
@@ -24,7 +25,8 @@ bool initPumpController(int8_t relayPin,
                         uint32_t maxRuntimeMs,
                         uint32_t cooldownMs) {
     configuredPin = relayPin;
-    maxRuntimeLimitMs = maxRuntimeMs;
+    defaultMaxRuntimeMs = maxRuntimeMs;
+    activeRunLimitMs = maxRuntimeMs;
     cooldownLimitMs = cooldownMs;
 
     status = PumpStatus{};
@@ -51,12 +53,12 @@ bool initPumpController(int8_t relayPin,
     Serial.printf("[PUMP] Rele listo en GPIO%d (activo=%s, max=%lu ms, cooldown=%lu ms)\n",
                   configuredPin,
                   (activeLogicLevel == HIGH) ? "HIGH" : "LOW",
-                  static_cast<unsigned long>(maxRuntimeLimitMs),
+                  static_cast<unsigned long>(defaultMaxRuntimeMs),
                   static_cast<unsigned long>(cooldownLimitMs));
     return true;
 }
 
-bool requestPumpStart() {
+bool requestPumpStart(bool ignoreCooldown, uint32_t overrideRuntimeMs) {
     if (!status.relayReady) {
         return false;
     }
@@ -65,16 +67,29 @@ bool requestPumpStart() {
         return true;
     }
 
-    if (status.inCooldown) {
+    if (status.inCooldown && !ignoreCooldown) {
         return false;
     }
+
+    if (ignoreCooldown) {
+        status.inCooldown = false;
+    }
+
+    activeRunLimitMs = (overrideRuntimeMs > 0) ? overrideRuntimeMs : defaultMaxRuntimeMs;
 
     writeRelayPin(true);
     status.isRunning = true;
     status.timedOut = false;
     status.lastStartMs = millis();
-    Serial.println(F("[PUMP] Bomba ENCENDIDA."));
+    Serial.printf("[PUMP] Bomba ENCENDIDA (limite=%lu ms).\n",
+                  static_cast<unsigned long>(activeRunLimitMs));
     return true;
+}
+
+void setPumpMaxRuntimeMs(uint32_t maxRuntimeMs) {
+    defaultMaxRuntimeMs = maxRuntimeMs;
+    Serial.printf("[PUMP] Duracion maxima por pulso actualizada a %lu ms\n",
+                  static_cast<unsigned long>(defaultMaxRuntimeMs));
 }
 
 void requestPumpStop(bool dueToTimeout) {
@@ -99,11 +114,15 @@ void updatePumpProtections(uint32_t nowMs) {
         return;
     }
 
-    if (status.isRunning && (nowMs - status.lastStartMs >= maxRuntimeLimitMs)) {
+    if (status.isRunning &&
+        (nowMs >= status.lastStartMs) &&
+        (nowMs - status.lastStartMs >= activeRunLimitMs)) {
         requestPumpStop(true);
     }
 
-    if (status.inCooldown && (nowMs - status.lastStopMs >= cooldownLimitMs)) {
+    if (status.inCooldown &&
+        (nowMs >= status.lastStopMs) &&
+        (nowMs - status.lastStopMs >= cooldownLimitMs)) {
         status.inCooldown = false;
         Serial.println(F("[PUMP] Espera entre ciclos (cooldown) finalizada."));
     }
@@ -111,6 +130,10 @@ void updatePumpProtections(uint32_t nowMs) {
 
 void clearPumpTimeoutFlag() {
     status.timedOut = false;
+}
+
+void clearPumpCooldown() {
+    status.inCooldown = false;
 }
 
 PumpStatus getPumpStatus() {
